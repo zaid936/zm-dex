@@ -773,7 +773,9 @@ async function aaPoll(){
   if (page !== 'aa' || AA.state !== 'idle') return;
   try { AAC = await dex.aaCheck(); } catch(e){}
   if (page !== 'aa' || AA.state !== 'idle') return;
-  renderAAPage();
+  // redraw only when something actually changed (redrawing every poll made the text blink)
+  const key = JSON.stringify(AAC) + L;
+  if (key !== aaPoll.last || !$('aaBody').innerHTML) { aaPoll.last = key; renderAAPage(); }
   if (AAC && AAC.phone && AAC.app && AAC.server && !aaStarting){
     aaStarting = true;
     const r = await dex.aaStart(); aaStarting = false;

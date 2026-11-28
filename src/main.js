@@ -297,7 +297,7 @@ async function startAA() {
   startEmbed();
   p.on('exit', code => {
     log(`Android Auto exited ${code}`);
-    stopEmbed(); setAA({ proc: null, state: 'idle', embedded: false });
+    stopEmbed(); aaRect = null; setAA({ proc: null, state: 'idle', embedded: false });
     aaWindow(false);
   });
   return { ok: true };
@@ -310,8 +310,10 @@ async function stopAA() {
 }
 
 // ---- show Google's car window INSIDE our window ----
-// A small PowerShell helper re-parents the tool's window into ours (Win32 SetParent), strips its frame,
-// and moves/shows/hides it on command. Commands come on its stdin: "place x y w h", "show", "hide".
+// A real child window (SetParent) stays black: Chromium's compositor paints over it. So the tool's window
+// becomes a frameless window OWNED by ours, laid exactly over the page's car-screen area and moved with us.
+// It looks embedded, stays above our window, and minimizes with it.
+// A small PowerShell helper does the Win32 calls. Commands on its stdin: "place x y w h" (screen px), "show", "hide".
 const EMBED_PS = `param([long]$Parent)
 Add-Type @'
 using System; using System.Text; using System.Runtime.InteropServices;
@@ -334,16 +336,18 @@ for ($i = 0; $i -lt 100 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep -Millise
 if ($h -eq [IntPtr]::Zero) { 'notfound'; exit }
 [ZE]::ShowWindow($h, 0) | Out-Null
 $st = [ZE]::GetLong($h, -16)
-$st = ($st -band (-bnot 0x80CF0000L)) -bor 0x40000000L     # drop caption/frame/popup, become a child window
+$st = ($st -band (-bnot 0x00CF0000L)) -bor 0x80000000L     # drop caption/frame, become a plain popup
 [ZE]::SetLong($h, -16, $st) | Out-Null
-[ZE]::SetParent($h, [IntPtr]$Parent) | Out-Null
+$ex = [ZE]::GetLong($h, -20) -bor 0x80L                     # WS_EX_TOOLWINDOW: no second taskbar button
+[ZE]::SetLong($h, -20, $ex) | Out-Null
+[ZE]::SetLong($h, -8, [long]$Parent) | Out-Null             # owner = our window (stays above it, minimizes with it)
 'embedded'
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   if (-not [ZE]::IsWindow($h)) { break }
   $a = $line -split ' '
   switch ($a[0]) {
-    'place' { [ZE]::SetWindowPos($h, [IntPtr]::Zero, [int]$a[1], [int]$a[2], [int]$a[3], [int]$a[4], 0x0040) | Out-Null }
-    'show'  { [ZE]::ShowWindow($h, 5) | Out-Null; [ZE]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 0, 0, 0x0043) | Out-Null }
+    'place' { [ZE]::SetWindowPos($h, [IntPtr]::Zero, [int]$a[1], [int]$a[2], [int]$a[3], [int]$a[4], 0x0014) | Out-Null }
+    'show'  { [ZE]::ShowWindow($h, 8) | Out-Null }
     'hide'  { [ZE]::ShowWindow($h, 0) | Out-Null }
   }
 }
@@ -435,6 +439,8 @@ function createWindow() {
     }
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // keep the Android Auto screen glued to our window
+  for (const ev of ['move', 'resize', 'minimize', 'restore', 'hide', 'show']) win.on(ev, () => placeAAWindow());
 }
 function showWindow() { if (!win) createWindow(); win.show(); if (win.isMinimized()) win.restore(); win.focus(); }
 
@@ -547,12 +553,17 @@ ipcMain.handle('rate', (e, { stars, note }) => {
 ipcMain.handle('aa:get', () => aaPublic());
 ipcMain.handle('aa:check', () => aaCheck());
 ipcMain.handle('aa:window', (e, on) => aaWindow(!!on));
-ipcMain.on('aa:place', (e, r) => {
-  // r = host rectangle in CSS pixels; convert to physical pixels inside our window
-  if (!win) return;
-  const sf = screen.getDisplayMatching(win.getBounds()).scaleFactor;
-  embedCmd(`place ${Math.round(r.x * sf)} ${Math.round(r.y * sf)} ${Math.round(r.w * sf)} ${Math.round(r.h * sf)}`, !!r.visible);
-});
+// r = the car-screen area in CSS pixels inside our page; turn it into physical screen pixels
+let aaRect = null;
+function placeAAWindow() {
+  if (!win || !aaRect) return;
+  const cb = win.getContentBounds();
+  const tl = screen.dipToScreenPoint({ x: cb.x + aaRect.x, y: cb.y + aaRect.y });
+  const sf = screen.getDisplayMatching(cb).scaleFactor;
+  const visible = aaRect.visible && win.isVisible() && !win.isMinimized();
+  embedCmd(`place ${Math.round(tl.x)} ${Math.round(tl.y)} ${Math.round(aaRect.w * sf)} ${Math.round(aaRect.h * sf)}`, visible);
+}
+ipcMain.on('aa:place', (e, r) => { aaRect = r; placeAAWindow(); });
 ipcMain.handle('aa:start', () => startAA());
 ipcMain.handle('aa:stop', () => stopAA());
 ipcMain.handle('aa:phoneSettings', () => openAASettingsOnPhone());
