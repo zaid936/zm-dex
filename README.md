@@ -8,7 +8,15 @@
 
 **شغّل Samsung DeX على شاشة حاسبتك — بالكيبل أو بالواي فاي**
 
-[⬇️ Download / تنزيل](../../releases/latest) · [Instagram @zm3.d](https://www.instagram.com/zm3.d/)
+<br>
+
+<a href="https://github.com/zaid936/zm-dex/releases/latest/download/ZM-DeX-Setup.exe">
+  <img src="https://img.shields.io/badge/⬇_تنزيل_البرنامج_·_Download-ZM--DeX--Setup.exe-2563eb?style=for-the-badge&logoColor=white" height="54" alt="Download">
+</a>
+
+**اضغط الزر فوق وينزل ملف التثبيت مباشرة · Click the button to download the installer**
+
+[Instagram @zm3.d](https://www.instagram.com/zm3.d/)
 
 </div>
 
@@ -29,7 +37,7 @@ ZM DeX برنامج ويندوز يشغّل واجهة **Samsung DeX** من ها
 - 🌍 خمس لغات: العربية، English، کوردی، Türkçe، فارسی
 
 **التنصيب**
-1. نزّل `ZM-DeX-Setup-x.x.x.exe` من صفحة [Releases](../../releases/latest) وشغّله
+1. [اضغط هنا لتنزيل `ZM-DeX-Setup.exe`](https://github.com/zaid936/zm-dex/releases/latest/download/ZM-DeX-Setup.exe) وشغّله
 2. إذا ظهر تحذير Windows SmartScreen اضغط «More info» ثم «Run anyway» (البرنامج غير موقّع رقمياً)
 3. في الهاتف فعّل **خيارات المطوّر** ← **تصحيح USB** (وللاسلكي: **تصحيح الأخطاء اللاسلكي**)
 
@@ -50,7 +58,7 @@ ZM DeX is a Windows app that runs your phone's **Samsung DeX** desktop on your P
 - 🌍 Five languages: العربية, English, کوردی, Türkçe, فارسی
 
 **Install**
-1. Download `ZM-DeX-Setup-x.x.x.exe` from [Releases](../../releases/latest) and run it
+1. [Click here to download `ZM-DeX-Setup.exe`](https://github.com/zaid936/zm-dex/releases/latest/download/ZM-DeX-Setup.exe) and run it
 2. If Windows SmartScreen warns you, click “More info” → “Run anyway” (the app isn't code-signed)
 3. On the phone turn on **Developer options** → **USB debugging** (for wireless: **Wireless debugging**)
 

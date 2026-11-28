@@ -30,7 +30,7 @@
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "build/icon.ico",
-      "artifactName": "ZM-DeX-Setup-${version}.${ext}"
+      "artifactName": "ZM-DeX-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
