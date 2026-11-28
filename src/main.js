@@ -33,7 +33,7 @@ app.setAppUserModelId('com.zm.dex');
 const DEFAULTS = {
   lang: null, textSize: 'medium', quality: 'high', fps: 60, fullscreen: true, resolution: 'screen', audio: true,
   startWithWindows: true, runInBackground: true, autoStart: true, autoReconnect: true,
-  bgNoticeShown: false, launches: 0, rated: false,
+  bgNoticeShown: false, launches: 0, rated: false, aaSize: '720',
 };
 let settings = loadSettings();
 if (!settings.lang) { settings.lang = I18N.pick(app.getLocale()); saveSettings({}); }
@@ -205,6 +205,192 @@ async function startMode(mode) {
   await startDex(s, true); return { ok: true };
 }
 
+// ---------- Android Auto (Google's Desktop Head Unit) ----------
+// Google's DHU can't be bundled (SDK license), so it is downloaded from Google on first use and checked by SHA-1.
+const DHU = {
+  url: 'https://dl.google.com/android/repository/desktop-head-unit-windows-x64_r02.1.zip',
+  sha1: 'c27bf84e59dda7b79315b6ca2a314063feffd6ac',
+  dir: path.join(DATA, 'android-auto'),
+};
+DHU.exe = path.join(DHU.dir, 'desktop-head-unit.exe');
+const aa = { proc: null, state: 'idle', percent: 0, serial: null, wifi: false };
+function setAA(s) { Object.assign(aa, s); send('aa', aaPublic()); refreshTray(); }
+const aaPublic = () => ({ state: aa.state, percent: aa.percent, wifi: aa.wifi, embedded: !!aa.embedded, size: aa.size || null, installed: fs.existsSync(DHU.exe) });
+
+// Chromium's network stack (same as the window: system proxy, IPv4/IPv6 handled) — Node's https failed here.
+async function download(url, file, onProgress) {
+  const res = await require('electron').net.fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const total = +res.headers.get('content-length') || 0;
+  const reader = res.body.getReader();
+  const chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(Buffer.from(value)); got += value.length;
+    if (total) onProgress(Math.round(got * 100 / total));
+  }
+  fs.writeFileSync(file, Buffer.concat(chunks));
+}
+async function ensureDHU() {
+  if (fs.existsSync(DHU.exe)) return true;
+  setAA({ state: 'downloading', percent: 0 });
+  const zip = path.join(DATA, 'dhu.zip');
+  try {
+    fs.mkdirSync(DHU.dir, { recursive: true });
+    await download(DHU.url, zip, p => { if (p !== aa.percent) setAA({ percent: p }); });
+    const sha = require('crypto').createHash('sha1').update(fs.readFileSync(zip)).digest('hex');
+    if (sha !== DHU.sha1) throw new Error('checksum mismatch');
+    await run('powershell.exe', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${DHU.dir}' -Force`], 120000);
+    try { fs.unlinkSync(zip); } catch {}
+    log('Android Auto tool installed');
+    return fs.existsSync(DHU.exe);
+  } catch (e) {
+    log('Android Auto download failed: ' + (e && (e.message || e.code || String(e))));
+    try { fs.unlinkSync(zip); } catch {}
+    return false;
+  }
+}
+
+// Which phone to use for Android Auto: wireless first (no cable needed), the cable only as a fallback.
+async function aaPhone() {
+  const s = await connectWifi(2500);
+  if (s) return { serial: s, wifi: true };
+  return (await devices()).find(x => !x.wifi && x.state === 'device') || null;
+}
+// Step-by-step readiness, so the window can tell the user exactly what is missing.
+async function aaCheck() {
+  const d = await aaPhone();
+  if (!d) return { phone: false, app: false, server: false, installed: fs.existsSync(DHU.exe) };
+  const out = await adb(['-s', d.serial, 'shell', 'pm path com.google.android.projection.gearhead; echo ---; ss -ltn 2>/dev/null'], 6000);
+  const [pm, ss] = out.split('---');
+  return {
+    phone: true, wifi: !!d.wifi, app: /package:/.test(pm || ''),
+    server: /[:.]5277\s/.test(ss || ''),          // "Start head unit server" listens on port 5277
+    installed: fs.existsSync(DHU.exe),
+  };
+}
+
+// The car screen size: 1280x720 if it fits on this screen, otherwise 800x480.
+function aaSize() {
+  const want = settings.aaSize === '480' ? [800, 480] : [1280, 720];
+  const d = screen.getDisplayMatching(win ? win.getBounds() : screen.getPrimaryDisplay().bounds);
+  const sf = d.scaleFactor, wa = d.workArea;
+  if (want[0] / sf + 140 > wa.width || want[1] / sf + 170 > wa.height) return [800, 480];
+  return want;
+}
+
+async function startAA() {
+  if (aa.proc || aa.state === 'downloading') return { ok: true };
+  const d = await aaPhone();
+  if (!d) return { ok: false, msg: t('aa.errPhone') };
+  if (!(await ensureDHU())) { setAA({ state: 'idle' }); return { ok: false, msg: t('aa.errDownload') }; }
+  await adb(['-s', d.serial, 'forward', 'tcp:5277', 'tcp:5277']);
+  const [w] = aaSize();
+  const cfg = path.join(DHU.dir, 'config', w === 1280 ? 'default_720p.ini' : 'default.ini');
+  // Like scrcpy: run inside a hidden cmd so no console shows but the car window does.
+  // stdin stays an open pipe: the tool quits when its input closes, and "quit" stops it cleanly.
+  const line = `""${DHU.exe}" -c "${cfg}""`;
+  const p = spawn('cmd.exe', ['/c', line], { cwd: DHU.dir, env: ENV, windowsHide: true, windowsVerbatimArguments: true, stdio: ['pipe', 'ignore', 'ignore'] });
+  setAA({ proc: p, state: 'running', serial: d.serial, wifi: !!d.wifi, size: aaSize() });
+  log(`Android Auto started ${d.wifi ? 'wifi' : 'usb'} ${d.serial}`);
+  startEmbed();
+  p.on('exit', code => {
+    log(`Android Auto exited ${code}`);
+    stopEmbed(); setAA({ proc: null, state: 'idle', embedded: false });
+    aaWindow(false);
+  });
+  return { ok: true };
+}
+async function stopAA() {
+  if (!aa.proc) return;
+  try { aa.proc.stdin.write('quit\n'); } catch {}
+  for (let i = 0; i < 15 && aa.proc; i++) await sleep(200);
+  if (aa.proc) await run('taskkill', ['/F', '/T', '/PID', String(aa.proc.pid)]);
+}
+
+// ---- show Google's car window INSIDE our window ----
+// A small PowerShell helper re-parents the tool's window into ours (Win32 SetParent), strips its frame,
+// and moves/shows/hides it on command. Commands come on its stdin: "place x y w h", "show", "hide".
+const EMBED_PS = `param([long]$Parent)
+Add-Type @'
+using System; using System.Text; using System.Runtime.InteropServices;
+public class ZE {
+  public delegate bool EP(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EP f, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] public static extern IntPtr SetParent(IntPtr c, IntPtr p);
+  [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW")] public static extern long GetLong(IntPtr h, int i);
+  [DllImport("user32.dll", EntryPoint="SetWindowLongPtrW")] public static extern long SetLong(IntPtr h, int i, long v);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int hh, uint f);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+  public static IntPtr Find() { IntPtr f = IntPtr.Zero; EnumWindows((h, l) => { var s = new StringBuilder(256); GetWindowText(h, s, 256);
+    if (s.ToString().StartsWith("Android Auto - Desktop Head Unit")) { f = h; return false; } return true; }, IntPtr.Zero); return f; }
+}
+'@
+$h = [IntPtr]::Zero
+for ($i = 0; $i -lt 100 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 150; $h = [ZE]::Find() }
+if ($h -eq [IntPtr]::Zero) { 'notfound'; exit }
+[ZE]::ShowWindow($h, 0) | Out-Null
+$st = [ZE]::GetLong($h, -16)
+$st = ($st -band (-bnot 0x80CF0000L)) -bor 0x40000000L     # drop caption/frame/popup, become a child window
+[ZE]::SetLong($h, -16, $st) | Out-Null
+[ZE]::SetParent($h, [IntPtr]$Parent) | Out-Null
+'embedded'
+while ($null -ne ($line = [Console]::In.ReadLine())) {
+  if (-not [ZE]::IsWindow($h)) { break }
+  $a = $line -split ' '
+  switch ($a[0]) {
+    'place' { [ZE]::SetWindowPos($h, [IntPtr]::Zero, [int]$a[1], [int]$a[2], [int]$a[3], [int]$a[4], 0x0040) | Out-Null }
+    'show'  { [ZE]::ShowWindow($h, 5) | Out-Null; [ZE]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 0, 0, 0x0043) | Out-Null }
+    'hide'  { [ZE]::ShowWindow($h, 0) | Out-Null }
+  }
+}
+`;
+let embed = null, lastPlace = null;
+function startEmbed() {
+  stopEmbed();
+  const ps = path.join(DATA, 'aa-embed.ps1');
+  fs.writeFileSync(ps, EMBED_PS);
+  const parent = win.getNativeWindowHandle().readBigUInt64LE(0).toString();
+  embed = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps, '-Parent', parent],
+    { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+  embed.stdout.on('data', b => {
+    const s = String(b);
+    if (/embedded/.test(s)) { setAA({ embedded: true }); if (lastPlace) embedCmd(lastPlace.cmd, lastPlace.visible); }
+    if (/notfound/.test(s)) log('Android Auto window not found for embedding');
+  });
+  embed.on('exit', () => { embed = null; });
+}
+function stopEmbed() { if (embed) { try { embed.kill(); } catch {} embed = null; } }
+function embedCmd(cmd, visible) {
+  lastPlace = { cmd, visible };
+  if (!embed || !aa.embedded) return;
+  embed.stdin.write(cmd + '\n');
+  embed.stdin.write((visible ? 'show' : 'hide') + '\n');
+}
+// grow our window to fit the car screen while the Android Auto page is open, and shrink back after
+let normalBounds = null;
+function aaWindow(on) {
+  if (!win) return;
+  if (on && aa.proc) {
+    if (!normalBounds) normalBounds = win.getBounds();
+    const [w, h] = aa.size || aaSize();
+    const sf = screen.getDisplayMatching(win.getBounds()).scaleFactor;
+    const cw = Math.round(w / sf) + 124, ch = Math.round(h / sf) + 150;
+    if (Math.abs(win.getContentSize()[0] - cw) > 2 || Math.abs(win.getContentSize()[1] - ch) > 2) { win.setContentSize(cw, ch); win.center(); }
+  } else if (normalBounds) {
+    win.setBounds(normalBounds); normalBounds = null;
+  }
+}
+async function openAASettingsOnPhone() {
+  const d = (await devices()).find(x => x.state === 'device');
+  if (!d) return { ok: false };
+  await adb(['-s', d.serial, 'shell', 'am', 'start', '-n', 'com.google.android.projection.gearhead/.companion.settings.DefaultSettingsActivity']);
+  return { ok: true };
+}
+
 // background watcher: open DeX when the cable is plugged in, bring it back if it drops
 let hadUsb = null;
 async function watch() {
@@ -262,6 +448,9 @@ function refreshTray() {
     { label: t('tray.wifi'), enabled: !dex.proc, click: () => startMode('wifi') },
     { label: t('tray.stop'), enabled: !!dex.proc, click: () => stopDex() },
     { type: 'separator' },
+    aa.proc ? { label: t('aa.stop') + ' — Android Auto', click: () => stopAA() }
+            : { label: t('tray.aa'), click: () => startAA() },
+    { type: 'separator' },
     { label: t('tray.quit'), click: () => { quitting = true; app.quit(); } },
   ]));
 }
@@ -313,7 +502,7 @@ else {
     log(`app started v${app.getVersion()}`);
   });
 }
-app.on('before-quit', () => { quitting = true; });
+app.on('before-quit', () => { quitting = true; if (aa.proc) { try { aa.proc.stdin.write('quit\n'); } catch {} } });
 app.on('window-all-closed', () => { if (!settings.runInBackground) app.quit(); });
 
 ipcMain.handle('status', () => status());
@@ -355,6 +544,18 @@ ipcMain.handle('rate', (e, { stars, note }) => {
   saveSettings({ rated: true });
   return { ok: true };
 });
+ipcMain.handle('aa:get', () => aaPublic());
+ipcMain.handle('aa:check', () => aaCheck());
+ipcMain.handle('aa:window', (e, on) => aaWindow(!!on));
+ipcMain.on('aa:place', (e, r) => {
+  // r = host rectangle in CSS pixels; convert to physical pixels inside our window
+  if (!win) return;
+  const sf = screen.getDisplayMatching(win.getBounds()).scaleFactor;
+  embedCmd(`place ${Math.round(r.x * sf)} ${Math.round(r.y * sf)} ${Math.round(r.w * sf)} ${Math.round(r.h * sf)}`, !!r.visible);
+});
+ipcMain.handle('aa:start', () => startAA());
+ipcMain.handle('aa:stop', () => stopAA());
+ipcMain.handle('aa:phoneSettings', () => openAASettingsOnPhone());
 ipcMain.handle('copy-link', () => {
   require('electron').clipboard.writeText(`https://github.com/${CONFIG.owner}/${CONFIG.repo}/releases/latest/download/ZM-DeX-Setup.exe`);
   return { ok: true };

@@ -286,12 +286,49 @@ button{font:inherit;color:inherit}
 .confetti i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(720px) rotate(720deg);opacity:0}}
 
+/* Android Auto */
+.choice.aa .ic{background:linear-gradient(135deg,rgba(34,197,94,.28),rgba(34,211,238,.16))}
+.choice.aa .ic svg{width:38px;height:38px}
+.aabar{display:flex;align-items:center;gap:12px;padding:11px 14px;margin-bottom:12px;border-radius:18px;border:1px solid rgba(34,197,94,.3);background:rgba(34,197,94,.07);animation:enter .5s var(--ease) both}
+.aabar.downloading{border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.06)}
+.aaic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,rgba(34,197,94,.3),rgba(34,211,238,.18))}
+.aaic svg{width:22px;height:22px;color:#bbf7d0}
+.aabar.running .aaic{animation:drive 1.6s ease-in-out infinite}
+@keyframes drive{50%{transform:translateX(calc(var(--flip) * -3px))}}
+.aat{font-size:14px;font-weight:700}
+.aam{font-size:12px;color:var(--muted);font-weight:500}
+.aah{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aabar .prog{margin-top:6px;height:7px}
+.aabar .btn.sm{padding:8px 13px;font-size:12.5px}
+.aaic svg{width:26px;height:26px}
+.nav.aanav svg{width:26px;height:26px;filter:saturate(.7) brightness(.85);transition:.3s}
+.nav.aanav:hover svg,.nav.aanav.on svg{filter:none;transform:scale(1.08)}
+.aalogo{display:inline-grid;place-items:center;width:46px;height:46px}
+.aalogo svg{width:100%;height:100%;filter:drop-shadow(0 6px 14px rgba(26,115,232,.45))}
+.aalogo.big{width:84px;height:84px;animation:bob 3s ease-in-out infinite}
+.aawrap{max-width:680px;margin:0 auto}
+.aachk{display:flex;gap:14px;align-items:flex-start;padding:14px 6px;border-bottom:1px solid rgba(255,255,255,.06);transition:.4s}
+.aachk:last-child{border-bottom:0}
+.aachk .mk{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:rgba(255,255,255,.06);color:var(--dim);transition:.4s}
+.aachk.ok .mk{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;animation:pop .5s var(--ease)}
+.aachk.now .mk{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;box-shadow:0 0 0 0 rgba(34,211,238,.5);animation:ping4 2s infinite}
+@keyframes ping4{0%{box-shadow:0 0 0 0 rgba(34,211,238,.5)}80%,100%{box-shadow:0 0 0 10px rgba(34,211,238,0)}}
+.aachk.wait{opacity:.45}
+.aact{font-size:15px;font-weight:700;padding-top:5px}
+.aachk.ok .aact{color:#86efac}
+.aaex{margin-top:6px}
+.aaex .steps li{font-size:13.5px;padding:5px 0}
+.aaspin{flex:none;width:20px;height:20px;margin-top:7px;border-radius:50%;border:2.5px solid rgba(255,255,255,.12);border-top-color:var(--cyan);animation:spin 1s linear infinite}
+.aaauto{text-align:center;font-size:13.5px;color:#a5f3fc;margin:14px 0 6px}
+.aahost{margin:0 auto;border-radius:6px;background:#000;position:relative;overflow:hidden;box-shadow:0 20px 50px -20px #000,0 0 0 1px rgba(255,255,255,.08)}
+.aahost .center{position:absolute;inset:0;justify-content:center}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);opacity:0;transition:.4s var(--ease);background:rgba(30,41,59,.95);border:1px solid var(--glass-b);padding:11px 18px;border-radius:14px;font-size:13.5px;z-index:60;box-shadow:0 14px 30px -12px #000}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  <linearGradient id="aag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285F4"/><stop offset=".55" stop-color="#1a73e8"/><stop offset="1" stop-color="#34A853"/></linearGradient></defs></svg>
 <div class="bg"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="stars" id="stars"></div></div>
 
 <div class="titlebar">
@@ -307,6 +344,7 @@ button{font:inherit;color:inherit}
   <nav class="rail" id="rail">
     <span class="ind" id="ind"></span>
     <button class="nav on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="tip" data-t="nav.home"></span></button>
+    <button class="nav aanav" data-p="aa"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="url(#aag)"/><path d="M12 5.2l5.2 12.4L12 14.9l-5.2 2.7z" fill="#fff"/></svg><span class="tip">Android Auto</span></button>
     <button class="nav" data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span class="tip" data-t="nav.settings"></span></button>
     <button class="nav" data-p="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5M12 8v5l3 2"/></svg><span class="dotu" id="updDot"></span><span class="tip" data-t="nav.updates"></span></button>
     <button class="nav" data-p="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span class="tip" data-t="nav.about"></span></button>
@@ -322,6 +360,7 @@ button{font:inherit;color:inherit}
           <div class="chip" id="chipUsb"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v3a5 5 0 0010 0v-3"/></svg><span id="chipUsbT"></span></div>
           <div class="chip" id="chipWifi"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><span id="chipWifiT"></span></div>
         </div>
+        <div id="aaBar"></div>
         <div class="stage" id="stage"></div>
         <div class="foot"><span class="live"></span><span id="footT"></span></div>
       </div>
@@ -340,6 +379,13 @@ button{font:inherit;color:inherit}
         </div>
         <div class="info" id="info"></div>
       </div>
+    </div></section>
+
+    <!-- ANDROID AUTO -->
+    <section class="page" id="p-aa"><div class="inner">
+      <div class="top"><div style="display:flex;align-items:center;gap:12px"><span class="aalogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="url(#aag)"/><path d="M12 5.2l5.2 12.4L12 14.9l-5.2 2.7z" fill="#fff"/></svg></span>
+        <div><div class="h2">Android Auto</div><div class="p" data-t="aa.pageSub"></div></div></div><div id="aaTop"></div></div>
+      <div class="scroll" id="aaBody"></div>
     </div></section>
 
     <!-- SETTINGS -->
@@ -391,7 +437,8 @@ if (!window.dex) {
   window.dex = { status:async()=>Object.assign({},b,M[k]), info:async()=>({name:'Z Fold7',market:'Galaxy Z Fold7',model:'SM-F966B',android:'17',battery:78,charging:true,temp:31,rssi:-52,storageUsed:38,ping:9}),
     start:async()=>({ok:true}), stop:async()=>({}), restart:async()=>({}), pair:async()=>({ok:true}), connect:async()=>({ok:true}),
     getSettings:async()=>set, setSettings:async s=>(set={...set,...s}), appInfo:async()=>({version:'1.0.0',config:{owner:'owner',repo:'zm-dex',instagram:'zm3.d'},packaged:true}),
-    updGet:async()=>U[q.get('upd')||'latest'], updCheck:async()=>U.checking, updInstall:async()=>{}, rate:async()=>({ok:true}), open:()=>{}, copyLink:async()=>({ok:true}), win:()=>{}, on:()=>{} };
+    updGet:async()=>U[q.get('upd')||'latest'], updCheck:async()=>U.checking, updInstall:async()=>{}, rate:async()=>({ok:true}), open:()=>{}, copyLink:async()=>({ok:true}), aaGet:async()=>({state:q.get('aa')||'idle',percent:45,wifi:true,size:[1280,720]}), aaStart:async()=>({ok:true}), aaStop:async()=>{}, aaPhoneSettings:async()=>({ok:true}),
+    aaCheck:async()=>({phone:true,app:true,server:false,wifi:true}), aaWindow:async()=>{}, aaPlace:()=>{}, win:()=>{}, on:()=>{} };
   if (q.get('page')) setTimeout(()=>go(q.get('page')), 50);
   if (q.get('rate')) setTimeout(openRate, 300);
 }
@@ -406,6 +453,7 @@ const I = {
   ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
   gh:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"/></svg>',
   star:'<svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>',
+  aa:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="url(#aag)"/><path d="M12 5.2l5.2 12.4L12 14.9l-5.2 2.7z" fill="#fff"/></svg>',
 };
 const $ = id => document.getElementById(id);
 let L = 'ar', S = null, SET = {}, APP = {version:'',config:{}}, UPD = {state:'idle'};
@@ -420,6 +468,7 @@ function applyLang(){
   const d = I18N.langs[L]._dir;
   document.documentElement.dir = d; document.documentElement.lang = L;
   document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t(el.dataset.t));
+  if (typeof paintAA === 'function') paintAA();
   $('rnote').placeholder = t('rate.note'); $('rsend').textContent = t('rate.send');
   stageKey = ''; if (S) show(pickStage(S)); if (S) paintChips(S);
   $('footT').textContent = S && S.dexOpen ? t('foot.running') : t('foot.searching');
@@ -434,6 +483,13 @@ function go(p){
   const n = document.querySelector(`.nav[data-p="${p}"]`); $('ind').style.top = (n.offsetTop + 10) + 'px';
   if (p === 'settings') renderSettings();
   if (p === 'updates') renderUpdates();
+  if (p === 'aa') {
+    if (AA.state === 'running') { dex.aaWindow(true); renderAAPage(); }
+    else { renderAAPage(); aaPoll(); }
+  } else if (typeof AA !== 'undefined' && AA.state === 'running') {
+    const h = $('aaHost'); if (h) { const r = h.getBoundingClientRect(); dex.aaPlace({ x:r.left, y:r.top, w:r.width, h:r.height, visible:false }); }
+    dex.aaWindow(false);
+  }
 }
 document.querySelectorAll('.nav[data-p]').forEach(n => n.onclick = () => go(n.dataset.p));
 
@@ -479,13 +535,15 @@ const V = {
         <span class="ic">${I.usb}</span><span><div class="tt">${t('ready.usb')}</div><div class="st">${t(u?'ready.usbSub':'ready.usbOff')}</div></span><span class="go">${I.arrow}</span></button>
       <button class="choice" ${w?'':'disabled'} onclick="start('wifi')">
         <span class="ic">${I.wifi}</span><span><div class="tt">${t('ready.wifi')}</div><div class="st">${t(w?'ready.wifiSub':'ready.wifiOff')}</div></span><span class="go">${I.arrow}</span></button>
+      <button class="choice aa" onclick="aaClick()">
+        <span class="ic">${I.aa}</span><span><div class="tt">Android Auto</div><div class="st">${t('aa.sub')}</div></span><span class="go">${I.arrow}</span></button>
     </div>`; },
   starting: () => `<div class="head center"><div class="loader"></div><div class="h2">${t('starting.title')}</div><p>${t('starting.text')}</p></div>`,
   pairing: () => `<div class="head center"><div class="loader"></div><div class="h2">${t('pairing.title')}</div><p>${t('pairing.text')}</p></div>`,
   running: () => `<div class="head"><svg class="check" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><path d="M38 62l15 15 30-32"/></svg>
       <div class="h2">${t('running.title')}</div><p>${t(S&&S.dexMode==='wifi'?'running.wifi':'running.usb')}</p></div>
     <div class="gcard pad"><ul class="steps"><li><span class="kbd">Alt + F</span>&nbsp;${t('running.s1')}</li><li>${t('running.s2')}</li></ul></div>
-    <div class="row"><button class="btn red" onclick="stopDex()">${t('btn.stop')}</button><button class="btn ghost" onclick="go('settings')">${t('btn.settings')}</button></div>`,
+    <div class="row"><button class="btn red" onclick="stopDex()">${t('btn.stop')}</button><button class="btn ghost" onclick="aaClick()">Android Auto</button><button class="btn ghost" onclick="go('settings')">${t('btn.settings')}</button></div>`,
 };
 function tabBody(){
   if (tab==='usb') return `<div class="gcard pad">${steps('usb.s1','usb.s2','usb.s3')}</div>`;
@@ -581,6 +639,7 @@ const OPTS = [
   {k:'resolution', lb:'set.resolution', o:[['screen','set.screen'],['1080','1080p'],['720','720p']]},
   {k:'fullscreen', lb:'set.display', o:[[true,'set.full'],[false,'set.window']]},
   {k:'audio', lb:'set.audio', o:[[true,'set.pc'],[false,'set.phone']]},
+  {k:'aaSize', lb:'set.aaSize', o:[['720','1280×720'],['480','800×480']]},
 ];
 const SWITCHES = ['startWithWindows','runInBackground','autoStart','autoReconnect'];
 const SWL = {startWithWindows:'set.startWin',runInBackground:'set.background',autoStart:'set.autoStart',autoReconnect:'set.autoReconnect'};
@@ -657,6 +716,89 @@ function renderAbout(){
 
 async function copyLink(){ await dex.copyLink(); toast(t('about.copied')); }
 
+/* ---------- Android Auto ---------- */
+let AA = {state:'idle'}, AAC = null, aaStarting = false, aaPollT = null;
+// small status bar on the home page while Android Auto runs
+function paintAA(){
+  const el=$('aaBar'), s=AA.state;
+  if (s==='idle'){ el.innerHTML=''; return; }
+  el.innerHTML = `<div class="aabar ${s}">
+    <span class="aaic">${I.aa}</span>
+    <div style="flex:1;min-width:0">
+      <div class="aat">${s==='downloading' ? t('aa.downloading') : t('aa.running')}${s==='running'?` <span class="aam">· ${t(AA.wifi?'info.wifi':'info.cable')}</span>`:''}</div>
+      ${s==='downloading' ? `<div class="prog"><i style="width:${AA.percent||0}%"></i></div>` : ''}
+    </div>
+    ${s==='running' ? `<button class="btn sm" onclick="go('aa')">${t('aa.show')}</button><button class="btn red sm" onclick="dex.aaStop()">${t('aa.stop')}</button>` : `<span class="aam" style="direction:ltr">${AA.percent||0}%</span>`}
+  </div>`;
+}
+function aaClick(){ go('aa'); }
+
+// the Android Auto page: a live checklist that tells you what to do, then the car screen inside the window
+function renderAAPage(){
+  const el = $('aaBody'), top = $('aaTop');
+  if (AA.state === 'running'){
+    const [w,h] = AA.size || [1280,720], sf = window.devicePixelRatio || 1;
+    top.innerHTML = `<div class="row" style="margin:0"><span class="aam" style="align-self:center">● ${t(AA.wifi?'info.wifi':'info.cable')}</span>
+      <button class="btn ghost sm" onclick="dex.aaPhoneSettings()">${t('aa.openPhone')}</button><button class="btn red sm" onclick="dex.aaStop()">${t('aa.stop')}</button></div>`;
+    if (!$('aaHost')) el.innerHTML = `<div class="aahost" id="aaHost" style="width:${w/sf}px;height:${h/sf}px"><div class="center aawait"><div class="loader"></div><p>${t('aa.starting')}</p><p class="aam">${t('aa.waitHint')}</p></div></div>`;
+    setTimeout(placeAA, 50); setTimeout(placeAA, 650);
+    return;
+  }
+  top.innerHTML = '';
+  if (AA.state === 'downloading'){
+    el.innerHTML = `<div class="gcard pad center" style="padding:40px"><div class="aalogo big">${I.aa}</div><div class="h2" style="margin-top:14px">${t('aa.downloading')}</div>
+      <div class="prog" style="width:70%"><i style="width:${AA.percent||0}%"></i></div><p class="p" style="direction:ltr">${AA.percent||0}%</p></div>`;
+    return;
+  }
+  const c = AAC;
+  if (!c){ el.innerHTML = `<div class="center" style="padding:60px"><div class="loader"></div><p class="p">${t('aa.checking')}</p></div>`; return; }
+  const firstBad = !c.phone ? 1 : !c.app ? 2 : !c.server ? 3 : 0;
+  const row = (n, ok, yes, no, extra) => {
+    const st = ok ? 'ok' : (n === firstBad ? 'now' : 'wait');
+    return `<div class="aachk ${st}"><span class="mk">${ok ? '✓' : n}</span><div style="flex:1">
+      <div class="aact">${t(ok ? yes : no)}</div>${n === firstBad ? `<div class="aaex">${extra}</div>` : ''}</div>${n === firstBad ? '<span class="aaspin"></span>' : ''}</div>`;
+  };
+  el.innerHTML = `<div class="aawrap">
+    <div class="gcard pad">
+      ${row(1, c.phone, 'aa.c1', 'aa.c1no', `<ul class="steps"><li>${t('wifi.s1')}</li><li>${t('wifi.s2')}</li><li>${t('aa.orCable')}</li></ul>`)}
+      ${row(2, c.app, 'aa.c2', 'aa.c2no', '')}
+      ${row(3, c.server, 'aa.c3', 'aa.c3no', `<ul class="steps"><li>${t('aa.s1')}</li><li>${t('aa.s2')}</li><li>${t('aa.s3')}</li></ul>
+         <button class="btn ghost sm" style="margin-top:6px" onclick="dex.aaPhoneSettings().then(r=>toast(r.ok?t('aa.opened'):t('aa.errPhone')))">📱 ${t('aa.openPhone')}</button>`)}
+    </div>
+    <div class="aaauto">${firstBad ? '⏳ ' + t('aa.auto') : '🚀 ' + t('aa.starting')}</div>
+    <div class="fine" style="text-align:center">${t('aa.note')}</div></div>`;
+}
+async function aaPoll(){
+  clearTimeout(aaPollT);
+  if (page !== 'aa' || AA.state !== 'idle') return;
+  try { AAC = await dex.aaCheck(); } catch(e){}
+  if (page !== 'aa' || AA.state !== 'idle') return;
+  renderAAPage();
+  if (AAC && AAC.phone && AAC.app && AAC.server && !aaStarting){
+    aaStarting = true;
+    const r = await dex.aaStart(); aaStarting = false;
+    if (!r.ok) toast(r.msg || t('toast.error'));
+    return;
+  }
+  aaPollT = setTimeout(aaPoll, 2000);
+}
+function placeAA(){
+  const h = $('aaHost');
+  if (!h || AA.state !== 'running'){ return; }
+  const r = h.getBoundingClientRect();
+  dex.aaPlace({ x: r.left, y: r.top, w: r.width, h: r.height, visible: page === 'aa' });
+}
+window.addEventListener('resize', () => { if (page === 'aa') setTimeout(placeAA, 100); });
+function onAAEvent(a){
+  const was = AA.state; AA = a; paintAA();
+  if (page === 'aa'){
+    if (a.state === 'running' && was !== 'running') { dex.aaWindow(true); $('aaBody').innerHTML = ''; }
+    if (a.state === 'idle' && was !== 'idle') { AAC = null; $('aaBody').innerHTML = ''; aaPoll(); }
+    if (a.state === 'running' && a.embedded) { const w = $('aaHost') && $('aaHost').querySelector('.aawait'); if (w) w.remove(); }
+    renderAAPage();
+  }
+}
+
 /* ---------- rating ---------- */
 function openRate(){
   stars = 0; $('rnote').value=''; $('rlab').textContent=''; $('rsend').disabled = true;
@@ -711,6 +853,8 @@ async function tick(){
   dex.on('update', u => { UPD = u; renderUpdates(); });
   dex.on('changed', () => { stageKey=''; tick(); });
   dex.on('ask-rating', () => openRate());
+  dex.on('aa', onAAEvent);
+  AA = await dex.aaGet(); paintAA();
   applyLang(); paintInfo(null); go(page);
   tick(); setInterval(()=>{ if(!busy) tick(); }, 1300);
 })();
