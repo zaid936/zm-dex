@@ -1,0 +1,48 @@
+{
+  "name": "zm-dex",
+  "productName": "ZM DeX",
+  "version": "1.0.0",
+  "description": "Run Samsung DeX on your Windows PC over cable or Wi-Fi",
+  "author": "Zaid Muhannad Ghanim",
+  "license": "MIT",
+  "repository": "https://github.com/zaid936/zm-dex",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node scripts/run.js",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron-builder": "26.17.0"
+  },
+  "build": {
+    "appId": "com.zm.dex",
+    "productName": "ZM DeX",
+    "copyright": "Copyright (c) 2026 Zaid Muhannad Ghanim",
+    "electronVersion": "44.5.1",
+    "electronDist": "A:/AlAbdali-Glass/desktop/node_modules/electron/dist",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "package.json", "!**/*.map"],
+    "extraResources": [{ "from": "vendor/scrcpy", "to": "scrcpy" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "ZM-DeX-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ZM DeX",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [{ "provider": "github", "owner": "zaid936", "repo": "zm-dex", "releaseType": "release" }]
+  }
+}

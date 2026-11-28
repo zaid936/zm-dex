@@ -1,0 +1,20 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('dex', {
+  status: () => ipcRenderer.invoke('status'),
+  info: serial => ipcRenderer.invoke('info', serial),
+  start: mode => ipcRenderer.invoke('start', mode),
+  stop: () => ipcRenderer.invoke('stop'),
+  restart: () => ipcRenderer.invoke('restart'),
+  pair: (addr, code) => ipcRenderer.invoke('pair', { addr, code }),
+  connect: addr => ipcRenderer.invoke('connect', addr),
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  setSettings: s => ipcRenderer.invoke('settings:set', s),
+  appInfo: () => ipcRenderer.invoke('app:info'),
+  updGet: () => ipcRenderer.invoke('update:get'),
+  updCheck: () => ipcRenderer.invoke('update:check'),
+  updInstall: () => ipcRenderer.invoke('update:install'),
+  rate: (stars, note) => ipcRenderer.invoke('rate', { stars, note }),
+  open: what => ipcRenderer.invoke('open', what),
+  win: a => ipcRenderer.send('win', a),
+  on: (ch, fn) => { if (['changed', 'update', 'ask-rating'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
+});
