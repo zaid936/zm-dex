@@ -27,11 +27,15 @@ git add -A; git commit -q -m "Release v$Version"; git tag -f "v$Version"; git pu
 $link = "https://github.com/$repo/releases/latest/download/ZM-DeX-Setup.exe"
 $notes = "## ⬇️ [اضغط هنا لتنزيل البرنامج · Click here to download]($link)`n`n### العربية`n$NotesAr`n`n### English`n$NotesEn"
 $nf = New-TemporaryFile; [IO.File]::WriteAllText($nf, $notes, (New-Object Text.UTF8Encoding $false))
-& $gh release create "v$Version" -R $repo --title "ZM DeX $Version" --notes-file $nf --latest
+# create it as a draft first: installed apps only see it after every file is uploaded
+& $gh release create "v$Version" -R $repo --title "ZM DeX $Version" --notes-file $nf --draft
+$ok = $false
 for ($i = 1; $i -le 3; $i++) {
     & $gh release upload "v$Version" @files -R $repo --clobber
-    if ($LASTEXITCODE -eq 0) { break }
+    if ($LASTEXITCODE -eq 0) { $ok = $true; break }
     Start-Sleep 5
 }
+if (-not $ok) { throw 'upload failed - the release is still a hidden draft' }
+& $gh release edit "v$Version" -R $repo --draft=false --latest
 (& $gh release view "v$Version" -R $repo --json assets | ConvertFrom-Json).assets | ForEach-Object { "{0}  {1}" -f $_.name, $_.size }
 Write-Host "Published v$Version" -ForegroundColor Green
