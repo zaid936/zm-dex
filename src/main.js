@@ -355,6 +355,10 @@ ipcMain.handle('rate', (e, { stars, note }) => {
   saveSettings({ rated: true });
   return { ok: true };
 });
+ipcMain.handle('copy-link', () => {
+  require('electron').clipboard.writeText(`https://github.com/${CONFIG.owner}/${CONFIG.repo}/releases/latest/download/ZM-DeX-Setup.exe`);
+  return { ok: true };
+});
 ipcMain.handle('open', (e, what) => {
   const urls = {
     instagram: `https://www.instagram.com/${CONFIG.instagram}/`,

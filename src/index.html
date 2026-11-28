@@ -391,7 +391,7 @@ if (!window.dex) {
   window.dex = { status:async()=>Object.assign({},b,M[k]), info:async()=>({name:'Z Fold7',market:'Galaxy Z Fold7',model:'SM-F966B',android:'17',battery:78,charging:true,temp:31,rssi:-52,storageUsed:38,ping:9}),
     start:async()=>({ok:true}), stop:async()=>({}), restart:async()=>({}), pair:async()=>({ok:true}), connect:async()=>({ok:true}),
     getSettings:async()=>set, setSettings:async s=>(set={...set,...s}), appInfo:async()=>({version:'1.0.0',config:{owner:'owner',repo:'zm-dex',instagram:'zm3.d'},packaged:true}),
-    updGet:async()=>U[q.get('upd')||'latest'], updCheck:async()=>U.checking, updInstall:async()=>{}, rate:async()=>({ok:true}), open:()=>{}, win:()=>{}, on:()=>{} };
+    updGet:async()=>U[q.get('upd')||'latest'], updCheck:async()=>U.checking, updInstall:async()=>{}, rate:async()=>({ok:true}), open:()=>{}, copyLink:async()=>({ok:true}), win:()=>{}, on:()=>{} };
   if (q.get('page')) setTimeout(()=>go(q.get('page')), 50);
   if (q.get('rate')) setTimeout(openRate, 300);
 }
@@ -642,6 +642,7 @@ function renderAbout(){
         <button class="soc gh" onclick="dex.open('github')">${I.gh}GitHub</button>
       </div>
       <button class="btn pink" style="margin-top:12px" onclick="openRate()">⭐ ${t('about.rate')}</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="copyLink()">🔗 ${t('about.share')}</button>
     </div>
     <div class="gcard app-card">
       <div class="nm"><img src="icon.png" alt="">ZM DeX</div>
@@ -653,6 +654,8 @@ function renderAbout(){
       <div class="fine">${t('about.credits')}<br>${t('about.disclaimer')}</div>
     </div></div>`;
 }
+
+async function copyLink(){ await dex.copyLink(); toast(t('about.copied')); }
 
 /* ---------- rating ---------- */
 function openRate(){

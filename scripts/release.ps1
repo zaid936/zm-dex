@@ -1,4 +1,4 @@
-# Publishes a new version. Installed copies of ZM DeX find it within a few hours (or on "Check for updates")
+﻿# Publishes a new version. Installed copies of ZM DeX find it within a few hours (or on "Check for updates")
 # and update themselves. The download link stays the same:
 #   https://github.com/zaid936/zm-dex/releases/latest/download/ZM-DeX-Setup.exe
 # Usage:

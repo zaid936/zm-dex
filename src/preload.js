@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('dex', {
   updInstall: () => ipcRenderer.invoke('update:install'),
   rate: (stars, note) => ipcRenderer.invoke('rate', { stars, note }),
   open: what => ipcRenderer.invoke('open', what),
+  copyLink: () => ipcRenderer.invoke('copy-link'),
   win: a => ipcRenderer.send('win', a),
   on: (ch, fn) => { if (['changed', 'update', 'ask-rating'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
 });
