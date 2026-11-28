@@ -718,6 +718,10 @@ async function copyLink(){ await dex.copyLink(); toast(t('about.copied')); }
 
 /* ---------- Android Auto ---------- */
 let AA = {state:'idle'}, AAC = null, aaStarting = false, aaPollT = null;
+// stopped by the user: don't auto-start again (the page would restart it a second later); show a Start button instead
+let aaUserStopped = false;
+function aaStopClick(){ aaUserStopped = true; aaPoll.last = null; dex.aaStop(); toast(t('aa.stopped')); }
+async function aaStartClick(){ aaUserStopped = false; aaPoll.last = null; aaStarting = true; const r = await dex.aaStart(); aaStarting = false; if (!r.ok) toast(r.msg || t('toast.error')); }
 // small status bar on the home page while Android Auto runs
 function paintAA(){
   const el=$('aaBar'), s=AA.state;
@@ -728,7 +732,7 @@ function paintAA(){
       <div class="aat">${s==='downloading' ? t('aa.downloading') : t('aa.running')}${s==='running'?` <span class="aam">· ${t(AA.wifi?'info.wifi':'info.cable')}</span>`:''}</div>
       ${s==='downloading' ? `<div class="prog"><i style="width:${AA.percent||0}%"></i></div>` : ''}
     </div>
-    ${s==='running' ? `<button class="btn sm" onclick="go('aa')">${t('aa.show')}</button><button class="btn red sm" onclick="dex.aaStop()">${t('aa.stop')}</button>` : `<span class="aam" style="direction:ltr">${AA.percent||0}%</span>`}
+    ${s==='running' ? `<button class="btn sm" onclick="go('aa')">${t('aa.show')}</button><button class="btn red sm" onclick="aaStopClick()">${t('aa.stop')}</button>` : `<span class="aam" style="direction:ltr">${AA.percent||0}%</span>`}
   </div>`;
 }
 function aaClick(){ go('aa'); }
@@ -739,7 +743,7 @@ function renderAAPage(){
   if (AA.state === 'running'){
     const [w,h] = AA.size || [1280,720], sf = window.devicePixelRatio || 1;
     top.innerHTML = `<div class="row" style="margin:0"><span class="aam" style="align-self:center">● ${t(AA.wifi?'info.wifi':'info.cable')}</span>
-      <button class="btn ghost sm" onclick="dex.aaPhoneSettings()">${t('aa.openPhone')}</button><button class="btn red sm" onclick="dex.aaStop()">${t('aa.stop')}</button></div>`;
+      <button class="btn ghost sm" onclick="dex.aaPhoneSettings()">${t('aa.openPhone')}</button><button class="btn red sm" onclick="aaStopClick()">${t('aa.stop')}</button></div>`;
     if (!$('aaHost')) el.innerHTML = `<div class="aahost" id="aaHost" style="width:${w/sf}px;height:${h/sf}px"><div class="center aawait"><div class="loader"></div><p>${t('aa.starting')}</p><p class="aam">${t('aa.waitHint')}</p></div></div>`;
     setTimeout(placeAA, 50); setTimeout(placeAA, 650);
     return;
@@ -765,7 +769,9 @@ function renderAAPage(){
       ${row(3, c.server, 'aa.c3', 'aa.c3no', `<ul class="steps"><li>${t('aa.s1')}</li><li>${t('aa.s2')}</li><li>${t('aa.s3')}</li></ul>
          <button class="btn ghost sm" style="margin-top:6px" onclick="dex.aaPhoneSettings().then(r=>toast(r.ok?t('aa.opened'):t('aa.errPhone')))">📱 ${t('aa.openPhone')}</button>`)}
     </div>
-    <div class="aaauto">${firstBad ? '⏳ ' + t('aa.auto') : '🚀 ' + t('aa.starting')}</div>
+    ${!firstBad && aaUserStopped
+      ? `<button class="btn" style="margin-top:14px" onclick="aaStartClick()">▶ ${t('aa.start')}</button>`
+      : `<div class="aaauto">${firstBad ? '⏳ ' + t('aa.auto') : '🚀 ' + t('aa.starting')}</div>`}
     <div class="fine" style="text-align:center">${t('aa.note')}</div></div>`;
 }
 async function aaPoll(){
@@ -774,9 +780,9 @@ async function aaPoll(){
   try { AAC = await dex.aaCheck(); } catch(e){}
   if (page !== 'aa' || AA.state !== 'idle') return;
   // redraw only when something actually changed (redrawing every poll made the text blink)
-  const key = JSON.stringify(AAC) + L;
+  const key = JSON.stringify(AAC) + L + aaUserStopped;
   if (key !== aaPoll.last || !$('aaBody').innerHTML) { aaPoll.last = key; renderAAPage(); }
-  if (AAC && AAC.phone && AAC.app && AAC.server && !aaStarting){
+  if (AAC && AAC.phone && AAC.app && AAC.server && !aaStarting && !aaUserStopped){
     aaStarting = true;
     const r = await dex.aaStart(); aaStarting = false;
     if (!r.ok) toast(r.msg || t('toast.error'));
@@ -793,6 +799,7 @@ function placeAA(){
 window.addEventListener('resize', () => { if (page === 'aa') setTimeout(placeAA, 100); });
 function onAAEvent(a){
   const was = AA.state; AA = a; paintAA();
+  if (a.stoppedByUser) aaUserStopped = true;      // also when stopped from the tray menu
   if (page === 'aa'){
     if (a.state === 'running' && was !== 'running') { dex.aaWindow(true); $('aaBody').innerHTML = ''; }
     if (a.state === 'idle' && was !== 'idle') { AAC = null; $('aaBody').innerHTML = ''; aaPoll(); }

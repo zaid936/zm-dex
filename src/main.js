@@ -215,7 +215,7 @@ const DHU = {
 DHU.exe = path.join(DHU.dir, 'desktop-head-unit.exe');
 const aa = { proc: null, state: 'idle', percent: 0, serial: null, wifi: false };
 function setAA(s) { Object.assign(aa, s); send('aa', aaPublic()); refreshTray(); }
-const aaPublic = () => ({ state: aa.state, percent: aa.percent, wifi: aa.wifi, embedded: !!aa.embedded, size: aa.size || null, installed: fs.existsSync(DHU.exe) });
+const aaPublic = () => ({ state: aa.state, percent: aa.percent, wifi: aa.wifi, embedded: !!aa.embedded, stoppedByUser: !!aa.stoppedByUser, size: aa.size || null, installed: fs.existsSync(DHU.exe) });
 
 // Chromium's network stack (same as the window: system proxy, IPv4/IPv6 handled) — Node's https failed here.
 async function download(url, file, onProgress) {
@@ -282,6 +282,7 @@ function aaSize() {
 
 async function startAA() {
   if (aa.proc || aa.state === 'downloading') return { ok: true };
+  aa.stoppedByUser = false;
   const d = await aaPhone();
   if (!d) return { ok: false, msg: t('aa.errPhone') };
   if (!(await ensureDHU())) { setAA({ state: 'idle' }); return { ok: false, msg: t('aa.errDownload') }; }
@@ -304,6 +305,7 @@ async function startAA() {
 }
 async function stopAA() {
   if (!aa.proc) return;
+  aa.stoppedByUser = true;          // tells the page not to auto-start it again
   try { aa.proc.stdin.write('quit\n'); } catch {}
   for (let i = 0; i < 15 && aa.proc; i++) await sleep(200);
   if (aa.proc) await run('taskkill', ['/F', '/T', '/PID', String(aa.proc.pid)]);
