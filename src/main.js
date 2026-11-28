@@ -288,10 +288,10 @@ async function startAA() {
   await adb(['-s', d.serial, 'forward', 'tcp:5277', 'tcp:5277']);
   const [w] = aaSize();
   const cfg = path.join(DHU.dir, 'config', w === 1280 ? 'default_720p.ini' : 'default.ini');
-  // Like scrcpy: run inside a hidden cmd so no console shows but the car window does.
+  // Started hidden (windowsHide = SW_HIDE for its first window), so the car window never flashes on screen
+  // by itself; the embed helper shows it only once it sits over our page.
   // stdin stays an open pipe: the tool quits when its input closes, and "quit" stops it cleanly.
-  const line = `""${DHU.exe}" -c "${cfg}""`;
-  const p = spawn('cmd.exe', ['/c', line], { cwd: DHU.dir, env: ENV, windowsHide: true, windowsVerbatimArguments: true, stdio: ['pipe', 'ignore', 'ignore'] });
+  const p = spawn(DHU.exe, ['-c', cfg], { cwd: DHU.dir, env: ENV, windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] });
   setAA({ proc: p, state: 'running', serial: d.serial, wifi: !!d.wifi, size: aaSize() });
   log(`Android Auto started ${d.wifi ? 'wifi' : 'usb'} ${d.serial}`);
   startEmbed();
